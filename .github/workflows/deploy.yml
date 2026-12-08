@@ -4,9 +4,10 @@ name: Deploy to GitHub Pages
 # repository's Actions policy allows.
 #
 # Setup (once):
-#   1. Settings → Secrets and variables → Actions → New repository secret:
-#        SUPABASE_URL  (e.g. https://xxxx.supabase.co)
-#        SUPABASE_KEY  (the public "publishable" or "anon" key, never service_role)
+#   1. SUPABASE_URL (e.g. https://xxxx.supabase.co) and SUPABASE_KEY (the public
+#      "publishable" or "anon" key, never service_role) as secrets of the
+#      `github-pages` environment (Settings → Environments → github-pages) or as
+#      repository secrets: the deploy job runs in that environment and sees both.
 #   2. After the first run on main: Settings → Pages → Source "Deploy from a branch",
 #      branch `gh-pages`, folder `/ (root)`.
 
@@ -25,8 +26,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  # Pull requests: build only, nothing is published.
+  check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+
+      - name: Build site
+        run: node scripts/build.mjs --allow-missing
+
+  # main and manual runs: build with the secrets and publish to gh-pages.
+  build-and-deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
       - name: Checkout repository
         env:
@@ -41,15 +64,9 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-        run: |
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-            node scripts/build.mjs --allow-missing
-          else
-            node scripts/build.mjs
-          fi
+        run: node scripts/build.mjs
 
       - name: Publish to gh-pages branch
-        if: github.event_name != 'pull_request'
         working-directory: dist
         env:
           TOKEN: ${{ github.token }}
