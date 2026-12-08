@@ -1,13 +1,29 @@
 # Babbo Natale Segreto
 
-Sito per organizzare il Babbo Natale Segreto con amici, famiglia o colleghi. È una sola pagina
-HTML senza dipendenze (`site/index.html`) e salva i dati su Supabase.
+Sito per organizzare il Babbo Natale Segreto con amici, famiglia o colleghi: niente account,
+niente app da installare, solo link. Frontend statico senza dipendenze (`site/`), dati su Supabase.
 
-- L'organizzatore crea il gruppo (nome, budget, data, messaggio) e riceve un **link organizzatore**.
-- Condivide il **link di invito**: ognuno si iscrive con nome, email facoltativa e lista dei
-  desideri, e riceve un **link personale**.
-- L'organizzatore fa l'**estrazione** (minimo 3 persone, nessuno pesca se stesso). Ognuno vede solo
-  a chi fa il regalo e la sua lista; nemmeno l'organizzatore vede gli abbinamenti.
+## Come funziona
+
+- **Organizzatore**: crea il gruppo con due nomi (gruppo e il proprio), budget e data facoltativi.
+  Condivide il link di invito, segue chi si iscrive, fa l'estrazione e vede chi ha già scoperto
+  il proprio abbinamento (non *chi* ha pescato). Può modificare il gruppo, rimuovere persone,
+  annullare l'estrazione o **eliminare il gruppo** con tutti i dati.
+- **Partecipante**: si iscrive dal link con nome e lista dei desideri (facoltativa). Dopo
+  l'estrazione scarta il pacco e scopre a chi fare il regalo e la sua lista. La propria lista si
+  salva da sola; prima dell'estrazione può ritirarsi.
+- Ogni dispositivo ricorda i propri gruppi: riaprendo il sito, la home li mostra.
+
+## Struttura
+
+| Percorso | Contenuto |
+| :--- | :--- |
+| `site/index.html` | Pagina, meta tag per anteprime WhatsApp/social |
+| `site/app.js` | App: router con `#`, viste, chiamate a Supabase |
+| `site/styles.css` | Stile (mobile first, contrasti AA, rispetta "riduci movimento") |
+| `site/config.js` | Segnaposto per URL e chiave Supabase, riempiti dalla build |
+| `scripts/build.mjs` | Copia `site/` in `dist/`, inserisce i secret, versiona CSS/JS |
+| `supabase/migrations/` | Schema e funzioni del database |
 
 ## Pubblicazione su GitHub Pages
 
@@ -31,6 +47,7 @@ cambiare senza modificare i file.
 ## Prova in locale
 
 ```sh
+npm run check
 SUPABASE_URL=https://xxxx.supabase.co SUPABASE_KEY=sb_publishable_... node scripts/build.mjs
 python3 -m http.server -d dist 8000
 ```

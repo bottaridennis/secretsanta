@@ -1,0 +1,9 @@
+{
+  "name": "secretsanta",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check site/app.js && node --check site/config.js && node --check scripts/build.mjs"
+  }
+}
