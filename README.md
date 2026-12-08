@@ -11,7 +11,9 @@ HTML senza dipendenze (`site/index.html`) e salva i dati su Supabase.
 
 ## Pubblicazione su GitHub Pages
 
-1. In **Settings → Secrets and variables → Actions** aggiungi due *repository secret*:
+1. Aggiungi due secret, come *environment secret* dell'ambiente `github-pages`
+   (**Settings → Environments → github-pages**) oppure come *repository secret*
+   (**Settings → Secrets and variables → Actions**): il job di pubblicazione li vede in entrambi i casi.
    - `SUPABASE_URL`: l'indirizzo del progetto, tipo `https://xxxx.supabase.co`
    - `SUPABASE_KEY`: la chiave pubblica *publishable* (`sb_publishable_…`) o *anon*.
      Mai la chiave `service_role` / `sb_secret_…`: la build la rifiuta.
