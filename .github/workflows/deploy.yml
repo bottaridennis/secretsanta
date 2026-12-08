@@ -1,0 +1,64 @@
+name: Deploy to GitHub Pages
+
+# Uses only shell commands (no `uses:` actions), so it works whatever the
+# repository's Actions policy allows.
+#
+# Setup (once):
+#   1. Settings → Secrets and variables → Actions → New repository secret:
+#        SUPABASE_URL  (e.g. https://xxxx.supabase.co)
+#        SUPABASE_KEY  (the public "publishable" or "anon" key, never service_role)
+#   2. After the first run on main: Settings → Pages → Source "Deploy from a branch",
+#      branch `gh-pages`, folder `/ (root)`.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+
+      - name: Build site
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            node scripts/build.mjs --allow-missing
+          else
+            node scripts/build.mjs
+          fi
+
+      - name: Publish to gh-pages branch
+        if: github.event_name != 'pull_request'
+        working-directory: dist
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          echo "Published: https://${OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" | tee -a "$GITHUB_STEP_SUMMARY"

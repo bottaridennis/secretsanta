@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Babbo Natale Segreto</title>
+<meta name="description" content="Organizza il Babbo Natale Segreto con amici, famiglia o colleghi: inviti, liste dei desideri ed estrazione automatica.">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --bg: #fbf7f0; --card: #ffffff; --ink: #1f2933; --muted: #5b6672; --line: #e7e0d4;
+    --green: #14532d; --green-2: #1d7a43; --red: #b91c1c; --red-2: #991b1b; --gold: #b7791f;
+    --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(20,83,45,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink); background: var(--bg);
+    background-image: radial-gradient(circle at 10% 0%, #f3e9d6 0, transparent 40%),
+                      radial-gradient(circle at 100% 30%, #eaf3ec 0, transparent 35%);
+    min-height: 100vh;
+  }
+  header.top {
+    background: var(--green); color: #fff; padding: 18px 20px;
+    border-bottom: 4px solid var(--red);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 12px; }
+  header.top a { color: #fff; text-decoration: none; }
+  .brand { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; font-weight: 700; letter-spacing: .2px; }
+  .brand span { font-size: 1.6rem; margin-right: 6px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  main { padding: 28px 20px 60px; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; color: var(--green); }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 0 0 12px; }
+  h3 { font-size: 1.05rem; margin: 0 0 8px; }
+  p.lead { color: var(--muted); font-size: 1.08rem; margin: 0 0 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .card.highlight { border: 2px solid var(--red); }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: .95rem; }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input, textarea {
+    width: 100%; padding: 11px 12px; font: inherit; color: inherit; background: #fff;
+    border: 1px solid #cfc6b6; border-radius: 10px; min-height: 44px;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, textarea:focus, button:focus-visible, a:focus-visible {
+    outline: 3px solid #86c59c; outline-offset: 1px; border-color: var(--green-2);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } h1 { font-size: 1.65rem; } }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 10px 18px; border-radius: 10px; border: 1px solid transparent;
+    font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+    background: var(--red); color: #fff; transition: background .15s;
+  }
+  .btn:hover { background: var(--red-2); }
+  .btn.secondary { background: #fff; color: var(--green); border-color: #bcd3c2; }
+  .btn.secondary:hover { background: #f1f7f2; }
+  .btn.green { background: var(--green); }
+  .btn.green:hover { background: var(--green-2); }
+  .btn.small { min-height: 36px; padding: 6px 12px; font-size: .9rem; }
+  .btn[disabled] { opacity: .55; cursor: not-allowed; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .linkbox { display: flex; gap: 8px; margin: 8px 0 4px; }
+  .linkbox input { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; background: #faf8f4; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: #eef5f0; color: var(--green); font-size: .88rem; font-weight: 600;
+  }
+  .chip.red { background: #fbecec; color: var(--red-2); }
+  .chip.gold { background: #fbf2e2; color: #7a4f12; }
+  ul.people { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.people li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-top: 1px solid var(--line);
+  }
+  ul.people li:first-child { border-top: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: .9rem; }
+  .notice { padding: 12px 14px; border-radius: 10px; background: #fff7e6; border: 1px solid #f1d9a8; color: #5d4210; margin: 12px 0; }
+  .error { padding: 12px 14px; border-radius: 10px; background: #fdeeee; border: 1px solid #f3c2c2; color: #8a1c1c; margin: 12px 0; }
+  .reveal { text-align: center; padding: 30px 20px; }
+  .reveal .gift { font-size: 3.2rem; }
+  .reveal .name { font-family: Georgia, serif; font-size: 2.2rem; color: var(--red); margin: 6px 0 2px; font-weight: 700; }
+  .wish { white-space: pre-wrap; background: #faf8f4; border: 1px dashed #d9cfbd; border-radius: 10px; padding: 12px 14px; text-align: left; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 24px; }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .step b { display: block; color: var(--green); margin-bottom: 2px; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: .95rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,.2); z-index: 10;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 30px; }
+  .spinner { text-align: center; padding: 50px 0; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal .gift { animation: pop .6s ease-out; }
+    @keyframes pop { from { transform: scale(.4) rotate(-10deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="#/" class="brand"><span aria-hidden="true">🎅</span>Babbo Natale Segreto</a></div></header>
+<main class="wrap" id="app" aria-live="polite"><div class="spinner">Caricamento…</div></main>
+<footer>I dati sono salvati in modo sicuro: ognuno vede solo la propria pagina personale.</footer>
+
+<script>
+(() => {
+  // Valori inseriti dal workflow di GitHub Pages leggendo i secret SUPABASE_URL e SUPABASE_KEY.
+  const SUPABASE_URL = '__SUPABASE_URL__';
+  const SUPABASE_KEY = '__SUPABASE_KEY__';
+  const CONFIGURED = !SUPABASE_URL.startsWith('__') && !SUPABASE_KEY.startsWith('__');
+  const STORE = 'secret-santa:groups';
+  const app = document.getElementById('app');
+
+  // ---------- helpers ----------
+  async function rpc(fn, args) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+      body: JSON.stringify(args || {})
+    });
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) {
+      const msg = (data && (data.message || data.hint)) || 'Errore di rete, riprova.';
+      throw new Error(/invalid input syntax for type uuid/.test(msg) ? 'Link non valido.' : msg);
+    }
+    return data;
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const base = () => location.href.split('#')[0];
+  const link = path => `${base()}#${path}`;
+  const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const isUuid = s => /^[0-9a-f-]{36}$/i.test(s || '');
+
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast('Link copiato'); }
+    catch { prompt('Copia il link:', text); }
+  }
+  function remember(entry) {
+    const list = saved().filter(e => !(e.kind === entry.kind && e.id === entry.id));
+    list.unshift({ ...entry, at: Date.now() });
+    localStorage.setItem(STORE, JSON.stringify(list.slice(0, 20)));
+  }
+  function saved() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } }
+
+  function linkBox(url, label) {
+    return `<div class="linkbox"><input readonly value="${esc(url)}" aria-label="${esc(label)}" onfocus="this.select()">
+      <button class="btn small green" type="button" data-copy="${esc(url)}">Copia</button></div>`;
+  }
+  function groupMeta(g) {
+    return `<div class="meta">
+      ${g.budget ? `<span class="chip gold">💶 Budget: ${esc(g.budget)}</span>` : ''}
+      ${g.event_date ? `<span class="chip">📅 ${esc(fmtDate(g.event_date))}</span>` : ''}
+    </div>${g.message ? `<p class="wish" style="margin-top:12px">${esc(g.message)}</p>` : ''}`;
+  }
+  function setBusy(form, busy) {
+    form.querySelectorAll('button, input, textarea').forEach(el => el.disabled = busy);
+  }
+  function showError(container, err) {
+    let box = container.querySelector('.error');
+    if (!box) { box = document.createElement('div'); box.className = 'error'; box.setAttribute('role', 'alert'); container.prepend(box); }
+    box.textContent = err.message || String(err);
+  }
+  function fail(msg) {
+    app.innerHTML = `<div class="card"><h2>Ops!</h2><div class="error" role="alert">${esc(msg)}</div>
+      <a class="btn secondary" href="#/">Torna alla home</a></div>`;
+  }
+
+  // ---------- pages ----------
+  function home() {
+    document.title = 'Babbo Natale Segreto';
+    const mine = saved();
+    app.innerHTML = `
+      <h1>Organizza il tuo Babbo Natale Segreto</h1>
+      <p class="lead">Crea un gruppo, invita gli amici con un link, ognuno scrive la sua lista dei desideri. Al momento giusto l'estrazione è automatica e segreta.</p>
+      <div class="steps">
+        <div class="step"><b>1. Crea il gruppo</b><span class="small muted">Nome, budget e data dello scambio.</span></div>
+        <div class="step"><b>2. Invita</b><span class="small muted">Condividi il link: ognuno si iscrive da solo.</span></div>
+        <div class="step"><b>3. Estrai</b><span class="small muted">Ognuno scopre solo a chi fare il regalo.</span></div>
+      </div>
+      ${mine.length ? `<div class="card"><h2>I tuoi gruppi su questo dispositivo</h2><ul class="people">
+        ${mine.map(e => `<li><span><b>${esc(e.group)}</b> <span class="muted small">· ${e.kind === 'admin' ? 'organizzatore' : esc(e.name)}</span></span>
+          <a class="btn small secondary" href="#/${e.kind === 'admin' ? 'admin' : 'me'}/${esc(e.id)}">Apri</a></li>`).join('')}
+      </ul></div>` : ''}
+      <form class="card" id="create" novalidate>
+        <h2>Nuovo gruppo</h2>
+        <label for="g-name">Nome del gruppo</label>
+        <input id="g-name" name="name" required maxlength="80" placeholder="Es. Natale in ufficio 2026">
+        <div class="row">
+          <div><label for="g-budget">Budget <span class="opt">(facoltativo)</span></label>
+            <input id="g-budget" name="budget" maxlength="40" placeholder="Es. 20 €"></div>
+          <div><label for="g-date">Data dello scambio <span class="opt">(facoltativa)</span></label>
+            <input id="g-date" name="date" type="date"></div>
+        </div>
+        <label for="g-msg">Messaggio per i partecipanti <span class="opt">(facoltativo)</span></label>
+        <textarea id="g-msg" name="message" maxlength="1000" placeholder="Es. Ci vediamo alla cena del 20, portate il regalo incartato!"></textarea>
+        <h3 style="margin-top:22px">I tuoi dati (partecipi anche tu)</h3>
+        <div class="row">
+          <div><label for="o-name">Il tuo nome</label><input id="o-name" name="oname" required maxlength="60" autocomplete="name"></div>
+          <div><label for="o-email">Email <span class="opt">(facoltativa)</span></label><input id="o-email" name="oemail" type="email" maxlength="120" autocomplete="email"></div>
+        </div>
+        <label for="o-wish">La tua lista dei desideri <span class="opt">(facoltativa, modificabile)</span></label>
+        <textarea id="o-wish" name="owish" maxlength="2000" placeholder="Idee regalo, taglie, cose che NON vuoi…"></textarea>
+        <div class="actions"><button class="btn" type="submit">🎁 Crea il gruppo</button></div>
+      </form>`;
+    const form = document.getElementById('create');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(form));
+      if (!f.name.trim() || !f.oname.trim()) return showError(form, new Error('Inserisci il nome del gruppo e il tuo nome.'));
+      setBusy(form, true);
+      try {
+        const r = await rpc('ss_create_group', {
+          p_name: f.name, p_budget: f.budget, p_event_date: f.date || null, p_message: f.message,
+          p_organizer_name: f.oname, p_organizer_email: f.oemail, p_organizer_wishlist: f.owish
+        });
+        remember({ kind: 'admin', id: r.admin_token, group: f.name.trim() });
+        remember({ kind: 'me', id: r.token, group: f.name.trim(), name: f.oname.trim() });
+        sessionStorage.setItem('ss:new', r.admin_token);
+        location.hash = `#/admin/${r.admin_token}`;
+      } catch (err) { showError(form, err); setBusy(form, false); }
+    });
+  }
+
+  async function join(code) {
+    const g = await rpc('ss_group_by_invite', { p_invite: code });
+    if (!g) return fail('Questo invito non esiste. Controlla il link che ti hanno mandato.');
+    document.title = `${g.name} · Babbo Natale Segreto`;
+    const already = saved().find(e => e.kind === 'me' && e.group === g.name);
+    app.innerHTML = `
+      <div class="card">
+        <span class="chip red">Sei stato invitato!</span>
+        <h1 style="margin-top:10px">${esc(g.name)}</h1>
+        <p class="muted" style="margin:0">${g.participants} ${g.participants === 1 ? 'partecipante' : 'partecipanti'} finora</p>
+        ${groupMeta(g)}
+      </div>
+      ${already ? `<div class="notice">Su questo dispositivo sei già iscritto come <b>${esc(already.name)}</b>. <a href="#/me/${esc(already.id)}">Vai alla tua pagina</a></div>` : ''}
+      ${g.drawn ? `<div class="card"><div class="notice">L'estrazione è già stata fatta, non è più possibile iscriversi. Chiedi all'organizzatore.</div></div>` : `
+      <form class="card" id="join" novalidate>
+        <h2>Partecipa</h2>
+        <div class="row">
+          <div><label for="j-name">Il tuo nome</label><input id="j-name" name="name" required maxlength="60" autocomplete="name"></div>
+          <div><label for="j-email">Email <span class="opt">(facoltativa)</span></label><input id="j-email" name="email" type="email" maxlength="120" autocomplete="email"></div>
+        </div>
+        <label for="j-wish">La tua lista dei desideri <span class="opt">(facoltativa, modificabile dopo)</span></label>
+        <textarea id="j-wish" name="wish" maxlength="2000" placeholder="Idee regalo, taglie, hobby, cose che NON vuoi…"></textarea>
+        <div class="actions"><button class="btn" type="submit">Mi iscrivo</button></div>
+      </form>`}`;
+    const form = document.getElementById('join');
+    if (!form) return;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(form));
+      if (!f.name.trim()) return showError(form, new Error('Inserisci il tuo nome.'));
+      setBusy(form, true);
+      try {
+        const r = await rpc('ss_join', { p_invite: code, p_name: f.name, p_email: f.email, p_wishlist: f.wish });
+        remember({ kind: 'me', id: r.token, group: g.name, name: f.name.trim() });
+        sessionStorage.setItem('ss:new', r.token);
+        location.hash = `#/me/${r.token}`;
+      } catch (err) { showError(form, err); setBusy(form, false); }
+    });
+  }
+
+  async function me(token) {
+    if (!isUuid(token)) return fail('Link personale non valido.');
+    const d = await rpc('ss_me', { p_token: token });
+    if (!d) return fail('Non trovo questa pagina personale. Forse sei stato rimosso dal gruppo.');
+    const g = d.group;
+    document.title = `${g.name} · Babbo Natale Segreto`;
+    remember({ kind: 'me', id: token, group: g.name, name: d.name });
+    const isNew = sessionStorage.getItem('ss:new') === token;
+    sessionStorage.removeItem('ss:new');
+    const myUrl = link(`/me/${token}`);
+    app.innerHTML = `
+      <p class="muted" style="margin:0 0 4px">Ciao <b>${esc(d.name)}</b> 👋</p>
+      <h1>${esc(g.name)}</h1>
+      ${groupMeta(g)}
+      <div style="height:16px"></div>
+      ${isNew ? `<div class="card highlight"><h2>✅ Sei iscritto!</h2>
+        <p>Questo è il <b>tuo link personale</b>: salvalo (o aggiungilo ai preferiti). Ti servirà per scoprire a chi fare il regalo dopo l'estrazione.</p>
+        ${linkBox(myUrl, 'Il tuo link personale')}</div>` : ''}
+      ${d.recipient ? `
+        <div class="card highlight reveal" id="reveal">
+          <div class="gift" aria-hidden="true">🎁</div>
+          <p class="muted" style="margin:0">Devi fare il regalo a</p>
+          <div class="name">${esc(d.recipient.name)}</div>
+          <p class="small muted">Shhh… è un segreto!</p>
+          <h3 style="margin-top:18px">La sua lista dei desideri</h3>
+          <div class="wish">${d.recipient.wishlist ? esc(d.recipient.wishlist) : '<span class="muted">Non ha ancora scritto niente. Ricontrolla più tardi!</span>'}</div>
+        </div>` : `
+        <div class="card"><h2>⏳ In attesa dell'estrazione</h2>
+          <p class="muted" style="margin:0">Quando l'organizzatore farà l'estrazione, su questa pagina scoprirai a chi fare il regalo.</p></div>`}
+      <form class="card" id="wish">
+        <h2>La tua lista dei desideri</h2>
+        <p class="small muted" style="margin-top:-6px">La vedrà solo chi ti farà il regalo.</p>
+        <label for="w" class="hidden">Lista dei desideri</label>
+        <textarea id="w" name="wish" maxlength="2000" placeholder="Idee regalo, taglie, hobby, cose che NON vuoi…">${esc(d.wishlist)}</textarea>
+        <div class="actions"><button class="btn green" type="submit">Salva lista</button></div>
+      </form>
+      ${!g.drawn ? `<div class="card"><h2>Invita altri</h2>
+        <p class="small muted" style="margin-top:-6px">Manda questo link a chi vuoi far partecipare.</p>
+        ${linkBox(link(`/join/${g.invite_code}`), 'Link di invito')}</div>` : ''}
+      <div class="card"><h2>Partecipanti (${(g.participants || []).length})</h2>
+        <p class="small" style="margin:0">${(g.participants || []).map(esc).join(' · ')}</p></div>
+      ${!isNew ? `<details class="card"><summary><b>Il tuo link personale</b></summary>${linkBox(myUrl, 'Il tuo link personale')}</details>` : ''}`;
+    const form = document.getElementById('wish');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      setBusy(form, true);
+      try { await rpc('ss_update_wishlist', { p_token: token, p_wishlist: form.wish.value }); toast('Lista salvata'); }
+      catch (err) { showError(form, err); }
+      setBusy(form, false);
+    });
+  }
+
+  async function admin(token) {
+    if (!isUuid(token)) return fail('Link organizzatore non valido.');
+    const g = await rpc('ss_admin', { p_admin: token });
+    if (!g) return fail('Link organizzatore non valido.');
+    document.title = `Gestisci ${g.name} · Babbo Natale Segreto`;
+    remember({ kind: 'admin', id: token, group: g.name });
+    const isNew = sessionStorage.getItem('ss:new') === token;
+    sessionStorage.removeItem('ss:new');
+    const ps = g.participants || [];
+    const mine = saved().find(e => e.kind === 'me' && e.group === g.name);
+    app.innerHTML = `
+      <span class="chip">Pannello organizzatore</span>
+      <h1 style="margin-top:10px">${esc(g.name)}</h1>
+      ${groupMeta(g)}
+      <div style="height:16px"></div>
+      ${isNew ? `<div class="card highlight"><h2>🎉 Gruppo creato!</h2>
+        <p>Questo è il <b>link dell'organizzatore</b>: tienilo per te, serve per fare l'estrazione. Non mandarlo agli altri.</p>
+        ${linkBox(link(`/admin/${token}`), 'Link organizzatore')}</div>` : ''}
+      ${!g.drawn ? `<div class="card"><h2>1. Invita i partecipanti</h2>
+        <p class="small muted" style="margin-top:-6px">Manda questo link nel gruppo WhatsApp, via email… Ognuno si iscrive con nome e lista dei desideri.</p>
+        ${linkBox(link(`/join/${g.invite_code}`), 'Link di invito')}
+        <div class="actions"><a class="btn small secondary" target="_blank" rel="noopener"
+          href="https://wa.me/?text=${encodeURIComponent(`🎅 Partecipa al Babbo Natale Segreto "${g.name}": ${link(`/join/${g.invite_code}`)}`)}">Condividi su WhatsApp</a></div>
+      </div>` : ''}
+      <div class="card"><h2>${g.drawn ? 'Partecipanti' : '2. Chi si è iscritto'} (${ps.length})</h2>
+        ${ps.length ? `<ul class="people">${ps.map(p => `<li>
+          <span><b>${esc(p.name)}</b>${p.email ? ` <span class="small muted">· ${esc(p.email)}</span>` : ''}
+            ${p.has_wishlist ? ' <span class="chip" title="Ha scritto la lista dei desideri">📝 lista</span>' : ''}</span>
+          ${!g.drawn ? `<button class="btn small secondary" type="button" data-remove="${esc(p.id)}" data-name="${esc(p.name)}">Rimuovi</button>` : ''}
+        </li>`).join('')}</ul>` : '<p class="muted">Ancora nessuno.</p>'}
+        <div class="actions"><button class="btn small secondary" type="button" id="refresh">↻ Aggiorna</button></div>
+      </div>
+      <div class="card ${g.drawn ? '' : 'highlight'}" id="drawbox">
+        ${g.drawn ? `<h2>✅ Estrazione fatta</h2>
+          <p>Ognuno può aprire il proprio link personale per scoprire a chi fare il regalo. Nemmeno tu vedi gli abbinamenti: la sorpresa è salva!</p>
+          ${mine ? `<div class="actions"><a class="btn" href="#/me/${esc(mine.id)}">Scopri a chi fai il regalo</a></div>` : ''}
+          <details style="margin-top:16px"><summary class="small muted">Rifare l'estrazione</summary>
+            <p class="small">Annulla gli abbinamenti attuali: poi potrai modificare i partecipanti ed estrarre di nuovo. Avvisa tutti!</p>
+            <button class="btn small secondary" type="button" id="reset">Annulla estrazione</button></details>`
+        : `<h2>3. Estrazione</h2>
+          <p class="muted" style="margin-top:-6px">Quando ci sono tutti, fai l'estrazione. Ognuno riceverà una persona diversa da sé, e nessuno (nemmeno tu) vedrà gli altri abbinamenti.</p>
+          ${ps.length < 3 ? '<div class="notice">Servono almeno 3 partecipanti.</div>' : ''}
+          <div class="actions"><button class="btn" type="button" id="draw" ${ps.length < 3 ? 'disabled' : ''}>🎲 Fai l'estrazione</button></div>`}
+      </div>
+      <details class="card"><summary><b>Modifica dettagli del gruppo</b></summary>
+        <form id="edit" novalidate>
+          <label for="e-name">Nome del gruppo</label><input id="e-name" name="name" required maxlength="80" value="${esc(g.name)}">
+          <div class="row">
+            <div><label for="e-budget">Budget</label><input id="e-budget" name="budget" maxlength="40" value="${esc(g.budget)}"></div>
+            <div><label for="e-date">Data dello scambio</label><input id="e-date" name="date" type="date" value="${esc(g.event_date)}"></div>
+          </div>
+          <label for="e-msg">Messaggio</label><textarea id="e-msg" name="message" maxlength="1000">${esc(g.message)}</textarea>
+          <div class="actions"><button class="btn green" type="submit">Salva</button></div>
+        </form>
+        <h3 style="margin-top:20px">Link organizzatore</h3>${linkBox(link(`/admin/${token}`), 'Link organizzatore')}
+      </details>`;
+
+    const box = document.getElementById('drawbox');
+    document.getElementById('refresh').onclick = () => admin(token);
+    app.querySelectorAll('[data-remove]').forEach(b => b.onclick = async () => {
+      if (!confirm(`Rimuovere ${b.dataset.name} dal gruppo?`)) return;
+      try { await rpc('ss_admin_remove', { p_admin: token, p_participant: b.dataset.remove }); admin(token); }
+      catch (err) { showError(box, err); }
+    });
+    const draw = document.getElementById('draw');
+    if (draw) draw.onclick = async () => {
+      if (!confirm(`Fare l'estrazione con ${ps.length} partecipanti? Dopo non si potrà più iscrivere nessuno.`)) return;
+      draw.disabled = true;
+      try { await rpc('ss_admin_draw', { p_admin: token }); toast('Estrazione fatta! 🎉'); admin(token); }
+      catch (err) { showError(box, err); draw.disabled = false; }
+    };
+    const reset = document.getElementById('reset');
+    if (reset) reset.onclick = async () => {
+      if (!confirm('Annullare l\'estrazione? Gli abbinamenti attuali andranno persi.')) return;
+      try { await rpc('ss_admin_reset', { p_admin: token }); admin(token); }
+      catch (err) { showError(box, err); }
+    };
+    const edit = document.getElementById('edit');
+    edit.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(edit));
+      if (!f.name.trim()) return showError(edit, new Error('Il nome non può essere vuoto.'));
+      setBusy(edit, true);
+      try {
+        await rpc('ss_admin_update', { p_admin: token, p_name: f.name, p_budget: f.budget, p_event_date: f.date || null, p_message: f.message });
+        toast('Salvato'); admin(token);
+      } catch (err) { showError(edit, err); setBusy(edit, false); }
+    });
+  }
+
+  // ---------- router ----------
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-copy]');
+    if (b) copy(b.dataset.copy);
+  });
+  async function route() {
+    const [, page, arg] = (location.hash.replace(/^#/, '') || '/').split('/');
+    app.innerHTML = '<div class="spinner">Caricamento…</div>';
+    window.scrollTo(0, 0);
+    try {
+      if (page === 'join' && arg) await join(decodeURIComponent(arg));
+      else if (page === 'me' && arg) await me(arg);
+      else if (page === 'admin' && arg) await admin(arg);
+      else home();
+    } catch (err) { fail(err.message || 'Qualcosa è andato storto.'); }
+  }
+  if (!CONFIGURED) {
+    fail('Il sito non è configurato: mancano i secret SUPABASE_URL e SUPABASE_KEY nella pubblicazione.');
+    return;
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
